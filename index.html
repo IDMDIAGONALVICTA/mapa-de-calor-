@@ -1,0 +1,4360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Empreendimentos Imobiliários</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #005126 0%, #007C27 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #005126;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #4a5568;
+            font-size: 1.1em;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(0, 81, 38, 0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(0, 81, 38, 0.2);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: #005126;
+            box-shadow: 0 0 0 3px rgba(0, 81, 38, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #005126 0%, #007C27 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 81, 38, 0.3);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 81, 38, 0.4);
+        }
+
+        .stat-card .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Análise de liberação */
+        .liberation-analysis {
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            border: 2px solid rgba(0, 81, 38, 0.2);
+        }
+
+        .liberation-analysis h2 {
+            color: #2d3748;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .liberation-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .liberation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 5px solid #48bb78;
+        }
+
+        .liberation-card.yellow {
+            border-left-color: #ed8936;
+        }
+
+        .liberation-card.red {
+            border-left-color: #e53e3e;
+        }
+
+        .liberation-card h4 {
+            color: #2d3748;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .liberation-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .liberation-number.green { color: #48bb78; }
+        .liberation-number.yellow { color: #ed8936; }
+        .liberation-number.red { color: #e53e3e; }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #005126 0%, #007C27 100%);
+            color: white;
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.85em;
+            transition: background-color 0.2s ease;
+        }
+
+        tr:hover {
+            background-color: rgba(0, 81, 38, 0.05);
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(247, 250, 252, 0.5);
+        }
+
+        .currency {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .percentage {
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            display: inline-block;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .percentage.high {
+            background: #22c55e;
+            border: 2px solid #16a34a;
+        }
+
+        .percentage.medium {
+            background: #f59e0b;
+            border: 2px solid #d97706;
+        }
+
+        .percentage.low {
+            background: #ef4444;
+            border: 2px solid #dc2626;
+        }
+
+        .analysis-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            border: 2px solid rgba(0, 81, 38, 0.2);
+        }
+
+        .analysis-section h2 {
+            color: #2d3748;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .analysis-section p {
+            color: #4a5568;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .analysis-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #005126;
+            transition: all 0.3s ease;
+        }
+
+        .analysis-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .analysis-card h3 {
+            color: #2d3748;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .viability-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .viability-row:last-child {
+            border-bottom: none;
+        }
+
+        .scenario-label {
+            font-weight: 600;
+            color: #4a5568;
+            flex: 1;
+        }
+
+        .renda-values {
+            display: flex;
+            gap: 15px;
+            flex: 2;
+            justify-content: flex-end;
+        }
+
+        .renda-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            min-width: 80px;
+        }
+
+        .verde {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .amarelo {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+        }
+
+        .vermelho {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+        }
+
+        .renda-label {
+            font-size: 0.7em;
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+
+        .no-analysis {
+            text-align: center;
+            padding: 50px;
+            color: #4a5568;
+            font-size: 1.1em;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            th, td {
+                padding: 8px 6px;
+                font-size: 0.8em;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #005126;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Dashboard de Empreendimentos</h1>
+            <p>Análise completa de investimentos imobiliários</p>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="linhaFilter">Linha do Produto:</label>
+                <select id="linhaFilter">
+                    <option value="">Todas as Linhas</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="empreendimentoFilter">Empreendimento:</label>
+                <select id="empreendimentoFilter">
+                    <option value="">Todos os Empreendimentos</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="rendaFilter">Renda Mínima:</label>
+                <input type="number" id="rendaFilter" placeholder="Ex: 5000" step="500">
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalEmpreendimentos">0</div>
+                <div class="stat-label">Empreendimentos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="mediaValor">R$ 0</div>
+                <div class="stat-label">Valor Médio</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="mediaRenda">R$ 0</div>
+                <div class="stat-label">Renda Média</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="mediaParcela">R$ 0</div>
+                <div class="stat-label">Parcela Média</div>
+            </div>
+        </div>
+
+        <!-- Nova seção de análise de liberação -->
+        <div class="liberation-analysis">
+            <h2>📊 Análise de Liberação para Venda</h2>
+            
+            <div class="liberation-stats">
+                <div class="liberation-card">
+                    <h4>COMPRO Obra - Verde</h4>
+                    <div class="liberation-number green" id="comproObraVerde">0</div>
+                    <small>≤50%</small>
+                </div>
+                <div class="liberation-card yellow">
+                    <h4>COMPRO Obra - Amarelo</h4>
+                    <div class="liberation-number yellow" id="comproObraAmarelo">0</div>
+                    <small>51%-55%</small>
+                </div>
+                <div class="liberation-card red">
+                    <h4>COMPRO Obra - Vermelho</h4>
+                    <div class="liberation-number red" id="comproObraVermelho">0</div>
+                    <small>≥56%</small>
+                </div>
+                
+                <div class="liberation-card">
+                    <h4>COMPRO Pós-Chaves - Verde</h4>
+                    <div class="liberation-number green" id="comproPosVerde">0</div>
+                    <small>≤50%</small>
+                </div>
+                <div class="liberation-card yellow">
+                    <h4>COMPRO Pós-Chaves - Amarelo</h4>
+                    <div class="liberation-number yellow" id="comproPosAmarelo">0</div>
+                    <small>51%-55%</small>
+                </div>
+                <div class="liberation-card red">
+                    <h4>COMPRO Pós-Chaves - Vermelho</h4>
+                    <div class="liberation-number red" id="comproPosVermelho">0</div>
+                    <small>≥56%</small>
+                </div>
+                
+                <div class="liberation-card">
+                    <h4>PS - Verde</h4>
+                    <div class="liberation-number green" id="psVerde">0</div>
+                    <small>≤8%</small>
+                </div>
+                <div class="liberation-card yellow">
+                    <h4>PS - Amarelo</h4>
+                    <div class="liberation-number yellow" id="psAmarelo">0</div>
+                    <small>entre 9% a 12%</small>
+                </div>
+                <div class="liberation-card red">
+                    <h4>PS - Vermelho</h4>
+                    <div class="liberation-number red" id="psVermelho">0</div>
+                    <small>acima de 12%</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">Carregando dados...</div>
+
+        <div class="analysis-section">
+            <h2>📊 Análise de Viabilidade por Empreendimento</h2>
+            <p>Renda mínima necessária por cenário de aprovação</p>
+            <div class="analysis-grid" id="analysisGrid">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Linha</th>
+                        <th>Empreendimento</th>
+                        <th>Valor Avaliação</th>
+                        <th>Valor Final</th>
+                        <th>Bonus</th>
+                        <th>Renda</th>
+                        <th>Valor Aprovado</th>
+                        <th>Obra (Meses)</th>
+                        <th>Mensal Obra</th>
+                        <th>Pós-Obra (Meses)</th>
+                        <th>Mensal Pós-Obra</th>
+                        <th>COMPRO (OBRA)</th>
+                        <th>PS (PÓS-CHAVE)</th>
+                        <th>PS (PÓS-CHAVE)</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Dados completos extraídos do PDF
+        const data = [
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 124471.35,
+    "obraMeses": 4,
+    "mensalObra": 1000,
+    "posObraMeses": 116,
+    "mensalPosObra": 3211.31,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 4711.297327586207,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 94.23,
+    "ps": 73.62,
+    "prosoluto": 74.41
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 150373.92,
+    "obraMeses": 4,
+    "mensalObra": 1200,
+    "posObraMeses": 116,
+    "mensalPosObra": 2981.11,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2099.995,
+    "PAR CEF + VICTA (PÓS)": 4781.102758620689,
+    "MENSAL PÓS-OBRA.1": 0.3499991666666666,
+    "compro": 79.69,
+    "ps": 68.34,
+    "prosoluto": 69.29
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 176276.49,
+    "obraMeses": 4,
+    "mensalObra": 1400,
+    "posObraMeses": 116,
+    "mensalPosObra": 2750.92,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2449.995,
+    "PAR CEF + VICTA (PÓS)": 4850.9081896551725,
+    "MENSAL PÓS-OBRA.1": 0.3499992857142857,
+    "compro": 69.3,
+    "ps": 63.07,
+    "prosoluto": 64.17
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 202179.06,
+    "obraMeses": 4,
+    "mensalObra": 1600,
+    "posObraMeses": 116,
+    "mensalPosObra": 2520.72,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2799.995,
+    "PAR CEF + VICTA (PÓS)": 4920.713620689655,
+    "MENSAL PÓS-OBRA.1": 0.349999375,
+    "compro": 61.51,
+    "ps": 57.79,
+    "prosoluto": 59.05
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 9000,
+    "valorAprovado": 228081.63,
+    "obraMeses": 4,
+    "mensalObra": 1800,
+    "posObraMeses": 116,
+    "mensalPosObra": 2290.53,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3149.995,
+    "PAR CEF + VICTA (PÓS)": 4990.519051724137,
+    "MENSAL PÓS-OBRA.1": 0.3499994444444444,
+    "compro": 55.45,
+    "ps": 52.51,
+    "prosoluto": 53.93
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 253984.2,
+    "obraMeses": 4,
+    "mensalObra": 2000,
+    "posObraMeses": 116,
+    "mensalPosObra": 2060.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3499.995,
+    "PAR CEF + VICTA (PÓS)": 5060.32448275862,
+    "MENSAL PÓS-OBRA.1": 0.3499994999999999,
+    "compro": 50.6,
+    "ps": 47.23,
+    "prosoluto": 48.82
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 11000,
+    "valorAprovado": 279886.77,
+    "obraMeses": 4,
+    "mensalObra": 2200,
+    "posObraMeses": 116,
+    "mensalPosObra": 1830.14,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3849.995,
+    "PAR CEF + VICTA (PÓS)": 5130.129913793103,
+    "MENSAL PÓS-OBRA.1": 0.3499995454545454,
+    "compro": 46.64,
+    "ps": 41.96,
+    "prosoluto": 43.7
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 305789.34,
+    "obraMeses": 4,
+    "mensalObra": 2400,
+    "posObraMeses": 116,
+    "mensalPosObra": 1599.95,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4199.995,
+    "PAR CEF + VICTA (PÓS)": 5199.935344827586,
+    "MENSAL PÓS-OBRA.1": 0.3499995833333333,
+    "compro": 43.33,
+    "ps": 36.68,
+    "prosoluto": 38.58
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 13000,
+    "valorAprovado": 317553.6,
+    "obraMeses": 4,
+    "mensalObra": 2600,
+    "posObraMeses": 116,
+    "mensalPosObra": 1491.63,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4549.995,
+    "PAR CEF + VICTA (PÓS)": 5391.62275862069,
+    "MENSAL PÓS-OBRA.1": 0.3499996153846154,
+    "compro": 41.47,
+    "ps": 34.2,
+    "prosoluto": 36.25
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 14000,
+    "valorAprovado": 317553.6,
+    "obraMeses": 4,
+    "mensalObra": 2800,
+    "posObraMeses": 116,
+    "mensalPosObra": 1484.74,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4899.995,
+    "PAR CEF + VICTA (PÓS)": 5684.726206896552,
+    "MENSAL PÓS-OBRA.1": 0.3499996428571428,
+    "compro": 40.61,
+    "ps": 34.04,
+    "prosoluto": 36.25
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "MYRAGE ",
+    "valorAvaliacao": 453648.0,
+    "valorFinal": 505983,
+    "bonus": 0.0,
+    "renda": 15000,
+    "valorAprovado": 317553.6,
+    "obraMeses": 4,
+    "mensalObra": 3000,
+    "posObraMeses": 116,
+    "mensalPosObra": 1477.84,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5249.995,
+    "PAR CEF + VICTA (PÓS)": 5977.829655172414,
+    "MENSAL PÓS-OBRA.1": 0.3499996666666666,
+    "compro": 39.85,
+    "ps": 33.88,
+    "prosoluto": 36.25
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 124385.0,
+    "obraMeses": 27,
+    "mensalObra": 1000,
+    "posObraMeses": 93,
+    "mensalPosObra": 3921.11,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 5421.09752688172,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 108.42,
+    "ps": 69.99,
+    "prosoluto": 75.17
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 150287.57,
+    "obraMeses": 27,
+    "mensalObra": 1200,
+    "posObraMeses": 93,
+    "mensalPosObra": 3584.52,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2099.995,
+    "PAR CEF + VICTA (PÓS)": 5384.510752688172,
+    "MENSAL PÓS-OBRA.1": 0.3499991666666666,
+    "compro": 89.74,
+    "ps": 63.98,
+    "prosoluto": 70.2
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 176190.14,
+    "obraMeses": 27,
+    "mensalObra": 1400,
+    "posObraMeses": 93,
+    "mensalPosObra": 3247.93,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2449.995,
+    "PAR CEF + VICTA (PÓS)": 5347.923978494624,
+    "MENSAL PÓS-OBRA.1": 0.3499992857142857,
+    "compro": 76.4,
+    "ps": 57.97,
+    "prosoluto": 65.23
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 202092.72,
+    "obraMeses": 27,
+    "mensalObra": 1600,
+    "posObraMeses": 93,
+    "mensalPosObra": 2911.35,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2799.995,
+    "PAR CEF + VICTA (PÓS)": 5311.337096774194,
+    "MENSAL PÓS-OBRA.1": 0.349999375,
+    "compro": 66.39,
+    "ps": 51.96,
+    "prosoluto": 60.25
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 9000,
+    "valorAprovado": 227995.29,
+    "obraMeses": 27,
+    "mensalObra": 1800,
+    "posObraMeses": 93,
+    "mensalPosObra": 2574.76,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3149.995,
+    "PAR CEF + VICTA (PÓS)": 5274.750322580645,
+    "MENSAL PÓS-OBRA.1": 0.3499994444444444,
+    "compro": 58.61,
+    "ps": 45.96,
+    "prosoluto": 55.28
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 253897.86,
+    "obraMeses": 27,
+    "mensalObra": 2000,
+    "posObraMeses": 93,
+    "mensalPosObra": 2238.17,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3499.995,
+    "PAR CEF + VICTA (PÓS)": 5238.163548387097,
+    "MENSAL PÓS-OBRA.1": 0.3499994999999999,
+    "compro": 52.38,
+    "ps": 39.95,
+    "prosoluto": 50.31
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 11000,
+    "valorAprovado": 279800.43,
+    "obraMeses": 27,
+    "mensalObra": 2200,
+    "posObraMeses": 93,
+    "mensalPosObra": 1901.59,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3849.995,
+    "PAR CEF + VICTA (PÓS)": 5201.576774193549,
+    "MENSAL PÓS-OBRA.1": 0.3499995454545454,
+    "compro": 47.29,
+    "ps": 33.94,
+    "prosoluto": 45.34
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 297948.69999999995,
+    "obraMeses": 27,
+    "mensalObra": 2400,
+    "posObraMeses": 93,
+    "mensalPosObra": 1648.38,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4199.995,
+    "PAR CEF + VICTA (PÓS)": 5248.369569892473,
+    "MENSAL PÓS-OBRA.1": 0.3499995833333333,
+    "compro": 43.74,
+    "ps": 29.42,
+    "prosoluto": 41.86
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 13000,
+    "valorAprovado": 297948.69999999995,
+    "obraMeses": 27,
+    "mensalObra": 2600,
+    "posObraMeses": 93,
+    "mensalPosObra": 1590.32,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4549.995,
+    "PAR CEF + VICTA (PÓS)": 5490.305053763441,
+    "MENSAL PÓS-OBRA.1": 0.3499996153846154,
+    "compro": 42.23,
+    "ps": 28.38,
+    "prosoluto": 41.86
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 14000,
+    "valorAprovado": 297948.69999999995,
+    "obraMeses": 27,
+    "mensalObra": 2800,
+    "posObraMeses": 93,
+    "mensalPosObra": 1532.25,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4899.995,
+    "PAR CEF + VICTA (PÓS)": 5732.240537634409,
+    "MENSAL PÓS-OBRA.1": 0.3499996428571428,
+    "compro": 40.94,
+    "ps": 27.35,
+    "prosoluto": 41.86
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "OASY",
+    "valorAvaliacao": 425641.0,
+    "valorFinal": 521048,
+    "bonus": 0.0,
+    "renda": 15000,
+    "valorAprovado": 297948.69999999995,
+    "obraMeses": 27,
+    "mensalObra": 3000,
+    "posObraMeses": 93,
+    "mensalPosObra": 1474.19,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5249.995,
+    "PAR CEF + VICTA (PÓS)": 5974.176021505376,
+    "MENSAL PÓS-OBRA.1": 0.3499996666666666,
+    "compro": 39.83,
+    "ps": 26.31,
+    "prosoluto": 41.86
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 2500,
+    "valorAprovado": 93054.52,
+    "obraMeses": 13,
+    "mensalObra": 500,
+    "posObraMeses": 76,
+    "mensalPosObra": 2145.23,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 2895.22,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 115.81,
+    "ps": 61.66,
+    "prosoluto": 64.12
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 3000,
+    "valorAprovado": 111606.48,
+    "obraMeses": 13,
+    "mensalObra": 600,
+    "posObraMeses": 76,
+    "mensalPosObra": 1884.02,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 2784.01,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 92.8,
+    "ps": 54.15,
+    "prosoluto": 57.1
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 3500,
+    "valorAprovado": 131158.44,
+    "obraMeses": 13,
+    "mensalObra": 700,
+    "posObraMeses": 76,
+    "mensalPosObra": 1609.65,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 2659.6421052631576,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 75.99,
+    "ps": 46.26,
+    "prosoluto": 49.71
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 4000,
+    "valorAprovado": 150710.4,
+    "obraMeses": 13,
+    "mensalObra": 800,
+    "posObraMeses": 76,
+    "mensalPosObra": 1335.28,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 2535.274210526316,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 63.38,
+    "ps": 38.38,
+    "prosoluto": 42.31
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 5000,
+    "valorAprovado": 185675.0,
+    "obraMeses": 13,
+    "mensalObra": 1000,
+    "posObraMeses": 76,
+    "mensalPosObra": 841.01,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 2341.003157894737,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 46.82,
+    "ps": 24.17,
+    "prosoluto": 29.09
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 6000,
+    "valorAprovado": 185675.0,
+    "obraMeses": 13,
+    "mensalObra": 1200,
+    "posObraMeses": 76,
+    "mensalPosObra": 806.8,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2033.325,
+    "PAR CEF + VICTA (PÓS)": 2473.452631578948,
+    "MENSAL PÓS-OBRA.1": 0.3388875,
+    "compro": 41.22,
+    "ps": 23.19,
+    "prosoluto": 29.09
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 7000,
+    "valorAprovado": 185675.0,
+    "obraMeses": 13,
+    "mensalObra": 1400,
+    "posObraMeses": 76,
+    "mensalPosObra": 772.59,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2233.325,
+    "PAR CEF + VICTA (PÓS)": 2439.242105263158,
+    "MENSAL PÓS-OBRA.1": 0.3190464285714285,
+    "compro": 34.85,
+    "ps": 22.21,
+    "prosoluto": 29.09
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "VIVA PRAIA DO FUTURO",
+    "valorAvaliacao": 265250.0,
+    "valorFinal": 264421,
+    "bonus": 829.0,
+    "renda": 8000,
+    "valorAprovado": 185675.0,
+    "obraMeses": 13,
+    "mensalObra": 1600,
+    "posObraMeses": 76,
+    "mensalPosObra": 738.38,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2433.325,
+    "PAR CEF + VICTA (PÓS)": 2405.0315789473684,
+    "MENSAL PÓS-OBRA.1": 0.304165625,
+    "compro": 30.06,
+    "ps": 21.22,
+    "prosoluto": 29.09
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 1500,
+    "valorAprovado": 96519.96,
+    "obraMeses": 36,
+    "mensalObra": 300,
+    "posObraMeses": 48,
+    "mensalPosObra": 826.73,
+    "JUROS DE OBRA + VICTA (PRÉ)": 524.995,
+    "PAR CEF + VICTA (PÓS)": 1276.7210416666665,
+    "MENSAL PÓS-OBRA.1": 0.3499966666666667,
+    "compro": 85.11,
+    "ps": 19.53,
+    "prosoluto": 24.84
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 2000,
+    "valorAprovado": 129759.15,
+    "obraMeses": 36,
+    "mensalObra": 400,
+    "posObraMeses": 48,
+    "mensalPosObra": 372.31,
+    "JUROS DE OBRA + VICTA (PRÉ)": 699.995,
+    "PAR CEF + VICTA (PÓS)": 972.3043750000002,
+    "MENSAL PÓS-OBRA.1": 0.3499975,
+    "compro": 48.62,
+    "ps": 8.79,
+    "prosoluto": 15.88
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 2500,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 500,
+    "posObraMeses": 48,
+    "mensalPosObra": 355.59,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 1105.5786041666663,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 44.22,
+    "ps": 8.4,
+    "prosoluto": 17.26
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 3000,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 600,
+    "posObraMeses": 48,
+    "mensalPosObra": 510.92,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1023.965,
+    "PAR CEF + VICTA (PÓS)": 1358.8519374999998,
+    "MENSAL PÓS-OBRA.1": 0.3413216666666666,
+    "compro": 45.3,
+    "ps": 12.07,
+    "prosoluto": 22.7
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 3500,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 700,
+    "posObraMeses": 48,
+    "mensalPosObra": 539.67,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1123.965,
+    "PAR CEF + VICTA (PÓS)": 1387.6019374999998,
+    "MENSAL PÓS-OBRA.1": 0.3211328571428571,
+    "compro": 39.65,
+    "ps": 12.75,
+    "prosoluto": 25.15
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 4000,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 800,
+    "posObraMeses": 48,
+    "mensalPosObra": 473.21,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1263.11,
+    "PAR CEF + VICTA (PÓS)": 1399.4336041666666,
+    "MENSAL PÓS-OBRA.1": 0.3157775,
+    "compro": 34.99,
+    "ps": 11.18,
+    "prosoluto": 25.35
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 5000,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 1000,
+    "posObraMeses": 48,
+    "mensalPosObra": 362.21,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1583.96,
+    "PAR CEF + VICTA (PÓS)": 1530.1336041666666,
+    "MENSAL PÓS-OBRA.1": 0.316792,
+    "compro": 30.6,
+    "ps": 8.56,
+    "prosoluto": 26.27
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 6000,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 1200,
+    "posObraMeses": 48,
+    "mensalPosObra": 212.21,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1783.96,
+    "PAR CEF + VICTA (PÓS)": 1380.1336041666666,
+    "MENSAL PÓS-OBRA.1": 0.2973266666666667,
+    "compro": 23.0,
+    "ps": 5.01,
+    "prosoluto": 26.27
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 7000,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 1400,
+    "posObraMeses": 48,
+    "mensalPosObra": 62.21,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1983.96,
+    "PAR CEF + VICTA (PÓS)": 1230.1336041666666,
+    "MENSAL PÓS-OBRA.1": 0.2834228571428571,
+    "compro": 17.57,
+    "ps": 1.47,
+    "prosoluto": 26.27
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "VIVA VIDA SUL",
+    "valorAvaliacao": 207566.91,
+    "valorFinal": 203200,
+    "bonus": 4366.910000000004,
+    "renda": 8000,
+    "valorAprovado": 145296.837,
+    "obraMeses": 36,
+    "mensalObra": 1600,
+    "posObraMeses": 48,
+    "mensalPosObra": 0.0,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2183.96,
+    "PAR CEF + VICTA (PÓS)": 1167.92,
+    "MENSAL PÓS-OBRA.1": 0.272995,
+    "compro": 14.6,
+    "ps": 0.0,
+    "prosoluto": 26.27
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 2500,
+    "valorAprovado": 91361.08,
+    "obraMeses": 35,
+    "mensalObra": 500,
+    "posObraMeses": 25,
+    "mensalPosObra": 9205.78,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 9955.773,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 398.23,
+    "ps": 67.82,
+    "prosoluto": 72.98
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 3000,
+    "valorAprovado": 110913.04,
+    "obraMeses": 35,
+    "mensalObra": 600,
+    "posObraMeses": 25,
+    "mensalPosObra": 8283.7,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 9183.6946,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 306.12,
+    "ps": 61.03,
+    "prosoluto": 67.22
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 3500,
+    "valorAprovado": 130465.0,
+    "obraMeses": 35,
+    "mensalObra": 700,
+    "posObraMeses": 25,
+    "mensalPosObra": 7361.63,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 8411.6162,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 240.33,
+    "ps": 54.23,
+    "prosoluto": 61.45
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 4000,
+    "valorAprovado": 150016.95,
+    "obraMeses": 35,
+    "mensalObra": 800,
+    "posObraMeses": 25,
+    "mensalPosObra": 6439.55,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 7639.538199999999,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 190.99,
+    "ps": 47.44,
+    "prosoluto": 55.69
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 186120.87,
+    "obraMeses": 35,
+    "mensalObra": 1000,
+    "posObraMeses": 25,
+    "mensalPosObra": 4715.39,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 6215.3814,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 124.31,
+    "ps": 34.74,
+    "prosoluto": 45.05
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 214440.737,
+    "obraMeses": 35,
+    "mensalObra": 1200,
+    "posObraMeses": 25,
+    "mensalPosObra": 3302.6,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2099.995,
+    "PAR CEF + VICTA (PÓS)": 5102.586720000001,
+    "MENSAL PÓS-OBRA.1": 0.3499991666666666,
+    "compro": 85.04,
+    "ps": 24.33,
+    "prosoluto": 36.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 214440.737,
+    "obraMeses": 35,
+    "mensalObra": 1400,
+    "posObraMeses": 25,
+    "mensalPosObra": 3022.6,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2449.995,
+    "PAR CEF + VICTA (PÓS)": 5122.586720000001,
+    "MENSAL PÓS-OBRA.1": 0.3499992857142857,
+    "compro": 73.18,
+    "ps": 22.27,
+    "prosoluto": 36.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 214440.737,
+    "obraMeses": 35,
+    "mensalObra": 1600,
+    "posObraMeses": 25,
+    "mensalPosObra": 2742.6,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2665.91,
+    "PAR CEF + VICTA (PÓS)": 4874.416720000001,
+    "MENSAL PÓS-OBRA.1": 0.33323875,
+    "compro": 60.93,
+    "ps": 20.21,
+    "prosoluto": 36.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 214440.737,
+    "obraMeses": 35,
+    "mensalObra": 2000,
+    "posObraMeses": 25,
+    "mensalPosObra": 2182.6,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3249.995,
+    "PAR CEF + VICTA (PÓS)": 4682.586720000001,
+    "MENSAL PÓS-OBRA.1": 0.3249995,
+    "compro": 46.83,
+    "ps": 16.08,
+    "prosoluto": 36.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "FAROL DO ATLÂNTICO",
+    "valorAvaliacao": 306343.91,
+    "valorFinal": 339345,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 214440.737,
+    "obraMeses": 35,
+    "mensalObra": 2400,
+    "posObraMeses": 25,
+    "mensalPosObra": 1622.6,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3721.795,
+    "PAR CEF + VICTA (PÓS)": 4266.1867200000015,
+    "MENSAL PÓS-OBRA.1": 0.3101495833333333,
+    "compro": 35.55,
+    "ps": 11.95,
+    "prosoluto": 36.71
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 2500,
+    "valorAprovado": 91877.25,
+    "obraMeses": 26,
+    "mensalObra": 500,
+    "posObraMeses": 34,
+    "mensalPosObra": 5532.07,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 6282.055617647058,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 251.28,
+    "ps": 64.08,
+    "prosoluto": 68.51
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 3000,
+    "valorAprovado": 111429.21,
+    "obraMeses": 26,
+    "mensalObra": 600,
+    "posObraMeses": 34,
+    "mensalPosObra": 4880.54,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 5780.527382352941,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 192.68,
+    "ps": 56.53,
+    "prosoluto": 61.85
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 3500,
+    "valorAprovado": 130981.17,
+    "obraMeses": 26,
+    "mensalObra": 700,
+    "posObraMeses": 34,
+    "mensalPosObra": 4229.01,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 5278.999147058824,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 150.83,
+    "ps": 48.99,
+    "prosoluto": 55.19
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 4000,
+    "valorAprovado": 150533.12,
+    "obraMeses": 26,
+    "mensalObra": 800,
+    "posObraMeses": 34,
+    "mensalPosObra": 3577.48,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 4777.471205882353,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 119.44,
+    "ps": 41.44,
+    "prosoluto": 48.53
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 5000,
+    "valorAprovado": 189637.04,
+    "obraMeses": 26,
+    "mensalObra": 1000,
+    "posObraMeses": 34,
+    "mensalPosObra": 2274.42,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 3774.414735294117,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 75.49,
+    "ps": 26.35,
+    "prosoluto": 35.2
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 6000,
+    "valorAprovado": 205643.9,
+    "obraMeses": 26,
+    "mensalObra": 1200,
+    "posObraMeses": 34,
+    "mensalPosObra": 1650.69,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2092.61,
+    "PAR CEF + VICTA (PÓS)": 3435.913558823529,
+    "MENSAL PÓS-OBRA.1": 0.3487683333333333,
+    "compro": 57.27,
+    "ps": 19.12,
+    "prosoluto": 29.75
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 7000,
+    "valorAprovado": 205643.9,
+    "obraMeses": 26,
+    "mensalObra": 1400,
+    "posObraMeses": 34,
+    "mensalPosObra": 1497.75,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2292.61,
+    "PAR CEF + VICTA (PÓS)": 3282.972382352941,
+    "MENSAL PÓS-OBRA.1": 0.3275157142857143,
+    "compro": 46.9,
+    "ps": 17.35,
+    "prosoluto": 29.75
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA DA LAGOA",
+    "valorAvaliacao": 293777.0,
+    "valorFinal": 293519,
+    "bonus": 258.0,
+    "renda": 8000,
+    "valorAprovado": 205643.9,
+    "obraMeses": 26,
+    "mensalObra": 1600,
+    "posObraMeses": 34,
+    "mensalPosObra": 1344.81,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2492.61,
+    "PAR CEF + VICTA (PÓS)": 3130.031205882353,
+    "MENSAL PÓS-OBRA.1": 0.31157625,
+    "compro": 39.13,
+    "ps": 15.58,
+    "prosoluto": 29.75
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 1500,
+    "valorAprovado": 95895.07,
+    "obraMeses": 20,
+    "mensalObra": 300,
+    "posObraMeses": 76,
+    "mensalPosObra": 1099.17,
+    "JUROS DE OBRA + VICTA (PRÉ)": 524.995,
+    "PAR CEF + VICTA (PÓS)": 1549.1601315789474,
+    "MENSAL PÓS-OBRA.1": 0.3499966666666667,
+    "compro": 103.28,
+    "ps": 34.38,
+    "prosoluto": 36.85
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 2000,
+    "valorAprovado": 129134.26,
+    "obraMeses": 20,
+    "mensalObra": 400,
+    "posObraMeses": 76,
+    "mensalPosObra": 875.13,
+    "JUROS DE OBRA + VICTA (PRÉ)": 699.995,
+    "PAR CEF + VICTA (PÓS)": 1475.118157894737,
+    "MENSAL PÓS-OBRA.1": 0.3499975,
+    "compro": 73.76,
+    "ps": 27.37,
+    "prosoluto": 30.66
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 2500,
+    "valorAprovado": 157109.82,
+    "obraMeses": 20,
+    "mensalObra": 500,
+    "posObraMeses": 76,
+    "mensalPosObra": 723.74,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 1473.7292105263157,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 58.95,
+    "ps": 22.64,
+    "prosoluto": 26.75
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 3000,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 600,
+    "posObraMeses": 76,
+    "mensalPosObra": 657.55,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 1557.5400000000002,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 51.92,
+    "ps": 20.57,
+    "prosoluto": 25.5
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 3500,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 700,
+    "posObraMeses": 76,
+    "mensalPosObra": 696.76,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1204.55,
+    "PAR CEF + VICTA (PÓS)": 1705.8605263157897,
+    "MENSAL PÓS-OBRA.1": 0.3441571428571428,
+    "compro": 48.74,
+    "ps": 21.79,
+    "prosoluto": 27.55
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 4000,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 800,
+    "posObraMeses": 76,
+    "mensalPosObra": 675.84,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1351.36,
+    "PAR CEF + VICTA (PÓS)": 1778.5594736842108,
+    "MENSAL PÓS-OBRA.1": 0.33784,
+    "compro": 44.46,
+    "ps": 21.14,
+    "prosoluto": 27.72
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 5000,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 1000,
+    "posObraMeses": 76,
+    "mensalPosObra": 647.84,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1695.88,
+    "PAR CEF + VICTA (PÓS)": 2039.5994736842108,
+    "MENSAL PÓS-OBRA.1": 0.339176,
+    "compro": 40.79,
+    "ps": 20.26,
+    "prosoluto": 28.49
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 6000,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 1200,
+    "posObraMeses": 76,
+    "mensalPosObra": 595.21,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1895.88,
+    "PAR CEF + VICTA (PÓS)": 1986.9678947368425,
+    "MENSAL PÓS-OBRA.1": 0.31598,
+    "compro": 33.12,
+    "ps": 18.62,
+    "prosoluto": 28.49
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 7000,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 1400,
+    "posObraMeses": 76,
+    "mensalPosObra": 542.58,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2095.88,
+    "PAR CEF + VICTA (PÓS)": 1934.336315789474,
+    "MENSAL PÓS-OBRA.1": 0.2994114285714286,
+    "compro": 27.63,
+    "ps": 16.97,
+    "prosoluto": 28.49
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "FAROL DO MUCURIPE",
+    "valorAvaliacao": 244566.0,
+    "valorFinal": 242999,
+    "bonus": 1567.0,
+    "renda": 8000,
+    "valorAprovado": 171196.19999999998,
+    "obraMeses": 20,
+    "mensalObra": 1600,
+    "posObraMeses": 76,
+    "mensalPosObra": 489.94,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2295.88,
+    "PAR CEF + VICTA (PÓS)": 1881.7047368421051,
+    "MENSAL PÓS-OBRA.1": 0.286985,
+    "compro": 23.52,
+    "ps": 15.32,
+    "prosoluto": 28.49
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 1500,
+    "valorAprovado": 96172.06,
+    "obraMeses": 18,
+    "mensalObra": 300,
+    "posObraMeses": 76,
+    "mensalPosObra": 756.91,
+    "JUROS DE OBRA + VICTA (PRÉ)": 524.995,
+    "PAR CEF + VICTA (PÓS)": 1206.895394736842,
+    "MENSAL PÓS-OBRA.1": 0.3499966666666667,
+    "compro": 80.46,
+    "ps": 25.53,
+    "prosoluto": 27.92
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 2000,
+    "valorAprovado": 129411.25,
+    "obraMeses": 18,
+    "mensalObra": 400,
+    "posObraMeses": 76,
+    "mensalPosObra": 535.49,
+    "JUROS DE OBRA + VICTA (PRÉ)": 699.995,
+    "PAR CEF + VICTA (PÓS)": 1135.485,
+    "MENSAL PÓS-OBRA.1": 0.3499975,
+    "compro": 56.77,
+    "ps": 18.06,
+    "prosoluto": 21.26
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 2500,
+    "valorAprovado": 157377.83,
+    "obraMeses": 18,
+    "mensalObra": 500,
+    "posObraMeses": 76,
+    "mensalPosObra": 386.86,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 1136.8457894736844,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 45.47,
+    "ps": 13.05,
+    "prosoluto": 17.04
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 3000,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 600,
+    "posObraMeses": 76,
+    "mensalPosObra": 409.49,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 1309.4778815789473,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 43.65,
+    "ps": 13.81,
+    "prosoluto": 18.6
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 3500,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 700,
+    "posObraMeses": 76,
+    "mensalPosObra": 451.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1168.8,
+    "PAR CEF + VICTA (PÓS)": 1388.929986842105,
+    "MENSAL PÓS-OBRA.1": 0.3339428571428571,
+    "compro": 39.68,
+    "ps": 15.22,
+    "prosoluto": 20.81
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 4000,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 800,
+    "posObraMeses": 76,
+    "mensalPosObra": 433.04,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1312.21,
+    "PAR CEF + VICTA (PÓS)": 1457.4605131578949,
+    "MENSAL PÓS-OBRA.1": 0.3280525,
+    "compro": 36.44,
+    "ps": 14.6,
+    "prosoluto": 21.0
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 5000,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 1000,
+    "posObraMeses": 76,
+    "mensalPosObra": 410.3,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1646.235,
+    "PAR CEF + VICTA (PÓS)": 1702.7736710526317,
+    "MENSAL PÓS-OBRA.1": 0.329247,
+    "compro": 34.06,
+    "ps": 13.84,
+    "prosoluto": 21.83
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 6000,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 1200,
+    "posObraMeses": 76,
+    "mensalPosObra": 362.94,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1846.235,
+    "PAR CEF + VICTA (PÓS)": 1655.40525,
+    "MENSAL PÓS-OBRA.1": 0.3077058333333333,
+    "compro": 27.59,
+    "ps": 12.24,
+    "prosoluto": 21.83
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 7000,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 1400,
+    "posObraMeses": 76,
+    "mensalPosObra": 315.57,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2046.235,
+    "PAR CEF + VICTA (PÓS)": 1608.0368289473683,
+    "MENSAL PÓS-OBRA.1": 0.2923192857142857,
+    "compro": 22.97,
+    "ps": 10.64,
+    "prosoluto": 21.83
+  },
+  {
+    "linha": "VITÓRIA",
+    "empreendimento": "PORTAL DA BARRA",
+    "valorAvaliacao": 235591.13,
+    "valorFinal": 225344,
+    "bonus": 10247.130000000005,
+    "renda": 8000,
+    "valorAprovado": 164913.791,
+    "obraMeses": 18,
+    "mensalObra": 1600,
+    "posObraMeses": 76,
+    "mensalPosObra": 268.2,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2246.235,
+    "PAR CEF + VICTA (PÓS)": 1560.668407894737,
+    "MENSAL PÓS-OBRA.1": 0.280779375,
+    "compro": 19.51,
+    "ps": 9.05,
+    "prosoluto": 21.83
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 2500,
+    "valorAprovado": 91194.24,
+    "obraMeses": 5,
+    "mensalObra": 500,
+    "posObraMeses": 55,
+    "mensalPosObra": 4242.61,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 4992.5971818181815,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 199.7,
+    "ps": 71.28,
+    "prosoluto": 72.04
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 3000,
+    "valorAprovado": 110746.19,
+    "obraMeses": 5,
+    "mensalObra": 600,
+    "posObraMeses": 55,
+    "mensalPosObra": 3878.03,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 4778.016272727273,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 159.27,
+    "ps": 65.15,
+    "prosoluto": 66.07
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 3500,
+    "valorAprovado": 130298.15,
+    "obraMeses": 5,
+    "mensalObra": 700,
+    "posObraMeses": 55,
+    "mensalPosObra": 3513.45,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 4563.435181818182,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 130.38,
+    "ps": 59.03,
+    "prosoluto": 60.1
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 4000,
+    "valorAprovado": 149850.11,
+    "obraMeses": 5,
+    "mensalObra": 800,
+    "posObraMeses": 55,
+    "mensalPosObra": 3148.86,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 4348.854090909092,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 108.72,
+    "ps": 52.9,
+    "prosoluto": 54.13
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 188954.03,
+    "obraMeses": 5,
+    "mensalObra": 1000,
+    "posObraMeses": 55,
+    "mensalPosObra": 2419.7,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 3919.6919090909096,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 78.39,
+    "ps": 40.65,
+    "prosoluto": 42.18
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 224433.3,
+    "obraMeses": 5,
+    "mensalObra": 1200,
+    "posObraMeses": 55,
+    "mensalPosObra": 1756.44,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2099.995,
+    "PAR CEF + VICTA (PÓS)": 3556.4324545454547,
+    "MENSAL PÓS-OBRA.1": 0.3499991666666666,
+    "compro": 59.27,
+    "ps": 29.51,
+    "prosoluto": 31.34
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 224433.3,
+    "obraMeses": 5,
+    "mensalObra": 1400,
+    "posObraMeses": 55,
+    "mensalPosObra": 1738.26,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2449.995,
+    "PAR CEF + VICTA (PÓS)": 3838.250636363636,
+    "MENSAL PÓS-OBRA.1": 0.3499992857142857,
+    "compro": 54.83,
+    "ps": 29.2,
+    "prosoluto": 31.34
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 224433.3,
+    "obraMeses": 5,
+    "mensalObra": 1600,
+    "posObraMeses": 55,
+    "mensalPosObra": 1720.08,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2721.8450000000003,
+    "PAR CEF + VICTA (PÓS)": 3963.7688181818185,
+    "MENSAL PÓS-OBRA.1": 0.340230625,
+    "compro": 49.55,
+    "ps": 28.9,
+    "prosoluto": 31.34
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 224433.3,
+    "obraMeses": 5,
+    "mensalObra": 2000,
+    "posObraMeses": 55,
+    "mensalPosObra": 1683.72,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3121.8450000000003,
+    "PAR CEF + VICTA (PÓS)": 3927.405181818182,
+    "MENSAL PÓS-OBRA.1": 0.3121845,
+    "compro": 39.27,
+    "ps": 28.29,
+    "prosoluto": 31.34
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "PORTO DAS MARÉS",
+    "valorAvaliacao": 320619.0,
+    "valorFinal": 327365,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 224433.3,
+    "obraMeses": 5,
+    "mensalObra": 2400,
+    "posObraMeses": 55,
+    "mensalPosObra": 1647.35,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3521.8450000000003,
+    "PAR CEF + VICTA (PÓS)": 3891.0415454545455,
+    "MENSAL PÓS-OBRA.1": 0.2934870833333333,
+    "compro": 32.43,
+    "ps": 27.68,
+    "prosoluto": 31.34
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 2500,
+    "valorAprovado": 91385.85,
+    "obraMeses": 5,
+    "mensalObra": 500,
+    "posObraMeses": 45,
+    "mensalPosObra": 5387.61,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 6137.600777777778,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 245.5,
+    "ps": 72.01,
+    "prosoluto": 72.76
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 3000,
+    "valorAprovado": 110937.8,
+    "obraMeses": 5,
+    "mensalObra": 600,
+    "posObraMeses": 45,
+    "mensalPosObra": 4942.01,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 5842.001888888889,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 194.73,
+    "ps": 66.06,
+    "prosoluto": 66.95
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 3500,
+    "valorAprovado": 130489.76,
+    "obraMeses": 5,
+    "mensalObra": 700,
+    "posObraMeses": 45,
+    "mensalPosObra": 4496.41,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 5546.402777777777,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 158.47,
+    "ps": 60.1,
+    "prosoluto": 61.14
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 4000,
+    "valorAprovado": 150041.72,
+    "obraMeses": 5,
+    "mensalObra": 800,
+    "posObraMeses": 45,
+    "mensalPosObra": 4050.81,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 5250.803666666667,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 131.27,
+    "ps": 54.14,
+    "prosoluto": 55.33
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 189145.63,
+    "obraMeses": 5,
+    "mensalObra": 1000,
+    "posObraMeses": 45,
+    "mensalPosObra": 3159.62,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 4659.605666666666,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 93.19,
+    "ps": 42.23,
+    "prosoluto": 43.72
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 228249.55,
+    "obraMeses": 5,
+    "mensalObra": 1200,
+    "posObraMeses": 45,
+    "mensalPosObra": 2268.42,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2099.995,
+    "PAR CEF + VICTA (PÓS)": 4068.407444444445,
+    "MENSAL PÓS-OBRA.1": 0.3499991666666666,
+    "compro": 67.81,
+    "ps": 30.32,
+    "prosoluto": 32.1
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 230146.0,
+    "obraMeses": 5,
+    "mensalObra": 1400,
+    "posObraMeses": 45,
+    "mensalPosObra": 2204.05,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2449.995,
+    "PAR CEF + VICTA (PÓS)": 4304.041888888889,
+    "MENSAL PÓS-OBRA.1": 0.3499992857142857,
+    "compro": 61.49,
+    "ps": 29.46,
+    "prosoluto": 31.54
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 230146.0,
+    "obraMeses": 5,
+    "mensalObra": 1600,
+    "posObraMeses": 45,
+    "mensalPosObra": 2181.83,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2657.585,
+    "PAR CEF + VICTA (PÓS)": 4296.999666666668,
+    "MENSAL PÓS-OBRA.1": 0.332198125,
+    "compro": 53.71,
+    "ps": 29.16,
+    "prosoluto": 31.54
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 230146.0,
+    "obraMeses": 5,
+    "mensalObra": 2000,
+    "posObraMeses": 45,
+    "mensalPosObra": 2137.39,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3057.585,
+    "PAR CEF + VICTA (PÓS)": 4252.555222222223,
+    "MENSAL PÓS-OBRA.1": 0.3057585,
+    "compro": 42.53,
+    "ps": 28.57,
+    "prosoluto": 31.54
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "RESERVA BRISA DO MAR",
+    "valorAvaliacao": 328780.0,
+    "valorFinal": 336665,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 230146.0,
+    "obraMeses": 5,
+    "mensalObra": 2400,
+    "posObraMeses": 45,
+    "mensalPosObra": 2092.94,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3457.585,
+    "PAR CEF + VICTA (PÓS)": 4208.110777777779,
+    "MENSAL PÓS-OBRA.1": 0.2881320833333333,
+    "compro": 35.07,
+    "ps": 27.98,
+    "prosoluto": 31.54
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 2500,
+    "valorAprovado": 92094.93,
+    "obraMeses": 36,
+    "mensalObra": 500,
+    "posObraMeses": 24,
+    "mensalPosObra": 6204.38,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 6954.367916666667,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 278.17,
+    "ps": 57.27,
+    "prosoluto": 64.19
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 3000,
+    "valorAprovado": 111646.89,
+    "obraMeses": 36,
+    "mensalObra": 600,
+    "posObraMeses": 24,
+    "mensalPosObra": 5239.71,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 6139.702916666666,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 204.66,
+    "ps": 48.37,
+    "prosoluto": 56.67
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 3500,
+    "valorAprovado": 131198.85,
+    "obraMeses": 36,
+    "mensalObra": 700,
+    "posObraMeses": 24,
+    "mensalPosObra": 4275.05,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 5325.037916666666,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 152.14,
+    "ps": 39.46,
+    "prosoluto": 49.15
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 4000,
+    "valorAprovado": 150750.8,
+    "obraMeses": 36,
+    "mensalObra": 800,
+    "posObraMeses": 24,
+    "mensalPosObra": 3310.38,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 4510.373333333334,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 112.76,
+    "ps": 30.56,
+    "prosoluto": 41.63
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 4500,
+    "valorAprovado": 170302.76,
+    "obraMeses": 36,
+    "mensalObra": 900,
+    "posObraMeses": 24,
+    "mensalPosObra": 2345.72,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1574.995,
+    "PAR CEF + VICTA (PÓS)": 3695.708333333333,
+    "MENSAL PÓS-OBRA.1": 0.3499988888888888,
+    "compro": 82.13,
+    "ps": 21.65,
+    "prosoluto": 34.11
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 182000.0,
+    "obraMeses": 36,
+    "mensalObra": 1000,
+    "posObraMeses": 24,
+    "mensalPosObra": 1708.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 3208.3233333333333,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 64.17,
+    "ps": 15.77,
+    "prosoluto": 29.62
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 182000.0,
+    "obraMeses": 36,
+    "mensalObra": 1200,
+    "posObraMeses": 24,
+    "mensalPosObra": 1408.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2019.6,
+    "PAR CEF + VICTA (PÓS)": 3047.5333333333333,
+    "MENSAL PÓS-OBRA.1": 0.3366,
+    "compro": 50.79,
+    "ps": 13.0,
+    "prosoluto": 29.62
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 182000.0,
+    "obraMeses": 36,
+    "mensalObra": 1400,
+    "posObraMeses": 24,
+    "mensalPosObra": 1108.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2219.6,
+    "PAR CEF + VICTA (PÓS)": 2747.5333333333333,
+    "MENSAL PÓS-OBRA.1": 0.3170857142857142,
+    "compro": 39.25,
+    "ps": 10.23,
+    "prosoluto": 29.62
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 182000.0,
+    "obraMeses": 36,
+    "mensalObra": 1600,
+    "posObraMeses": 24,
+    "mensalPosObra": 808.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2419.6,
+    "PAR CEF + VICTA (PÓS)": 2447.5333333333333,
+    "MENSAL PÓS-OBRA.1": 0.30245,
+    "compro": 30.59,
+    "ps": 7.46,
+    "prosoluto": 29.62
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 9000,
+    "valorAprovado": 182000.0,
+    "obraMeses": 36,
+    "mensalObra": 1800,
+    "posObraMeses": 24,
+    "mensalPosObra": 508.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2619.6,
+    "PAR CEF + VICTA (PÓS)": 2147.5333333333333,
+    "MENSAL PÓS-OBRA.1": 0.2910666666666666,
+    "compro": 23.86,
+    "ps": 4.69,
+    "prosoluto": 29.62
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 260K",
+    "valorAvaliacao": 260000.0,
+    "valorFinal": 260000,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 182000.0,
+    "obraMeses": 36,
+    "mensalObra": 2000,
+    "posObraMeses": 24,
+    "mensalPosObra": 208.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2819.6,
+    "PAR CEF + VICTA (PÓS)": 1847.5333333333333,
+    "MENSAL PÓS-OBRA.1": 0.28196,
+    "compro": 18.48,
+    "ps": 1.92,
+    "prosoluto": 29.62
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 2500,
+    "valorAprovado": 92002.38,
+    "obraMeses": 36,
+    "mensalObra": 500,
+    "posObraMeses": 24,
+    "mensalPosObra": 6624.9,
+    "JUROS DE OBRA + VICTA (PRÉ)": 874.995,
+    "PAR CEF + VICTA (PÓS)": 7374.890833333333,
+    "MENSAL PÓS-OBRA.1": 0.349998,
+    "compro": 295.0,
+    "ps": 58.89,
+    "prosoluto": 65.55
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 3000,
+    "valorAprovado": 111554.34,
+    "obraMeses": 36,
+    "mensalObra": 600,
+    "posObraMeses": 24,
+    "mensalPosObra": 5660.24,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1049.995,
+    "PAR CEF + VICTA (PÓS)": 6560.225833333333,
+    "MENSAL PÓS-OBRA.1": 0.3499983333333333,
+    "compro": 218.67,
+    "ps": 50.31,
+    "prosoluto": 58.31
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 3500,
+    "valorAprovado": 131106.3,
+    "obraMeses": 36,
+    "mensalObra": 700,
+    "posObraMeses": 24,
+    "mensalPosObra": 4695.57,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1224.995,
+    "PAR CEF + VICTA (PÓS)": 5745.560833333334,
+    "MENSAL PÓS-OBRA.1": 0.3499985714285714,
+    "compro": 164.16,
+    "ps": 41.74,
+    "prosoluto": 51.07
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 4000,
+    "valorAprovado": 150658.26,
+    "obraMeses": 36,
+    "mensalObra": 800,
+    "posObraMeses": 24,
+    "mensalPosObra": 3730.91,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1399.995,
+    "PAR CEF + VICTA (PÓS)": 4930.895833333333,
+    "MENSAL PÓS-OBRA.1": 0.3499987499999999,
+    "compro": 123.27,
+    "ps": 33.16,
+    "prosoluto": 43.83
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 4500,
+    "valorAprovado": 170210.22,
+    "obraMeses": 36,
+    "mensalObra": 900,
+    "posObraMeses": 24,
+    "mensalPosObra": 2766.24,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1574.995,
+    "PAR CEF + VICTA (PÓS)": 4116.230833333333,
+    "MENSAL PÓS-OBRA.1": 0.3499988888888888,
+    "compro": 91.47,
+    "ps": 24.59,
+    "prosoluto": 36.59
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 5000,
+    "valorAprovado": 189000.0,
+    "obraMeses": 36,
+    "mensalObra": 1000,
+    "posObraMeses": 24,
+    "mensalPosObra": 1833.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 1749.995,
+    "PAR CEF + VICTA (PÓS)": 3333.3233333333333,
+    "MENSAL PÓS-OBRA.1": 0.349999,
+    "compro": 66.67,
+    "ps": 16.3,
+    "prosoluto": 29.63
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 6000,
+    "valorAprovado": 189000.0,
+    "obraMeses": 36,
+    "mensalObra": 1200,
+    "posObraMeses": 24,
+    "mensalPosObra": 1533.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2050.645,
+    "PAR CEF + VICTA (PÓS)": 3234.623333333333,
+    "MENSAL PÓS-OBRA.1": 0.3417741666666666,
+    "compro": 53.91,
+    "ps": 13.63,
+    "prosoluto": 29.63
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 7000,
+    "valorAprovado": 189000.0,
+    "obraMeses": 36,
+    "mensalObra": 1400,
+    "posObraMeses": 24,
+    "mensalPosObra": 1233.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2250.645,
+    "PAR CEF + VICTA (PÓS)": 2934.623333333333,
+    "MENSAL PÓS-OBRA.1": 0.3215207142857142,
+    "compro": 41.92,
+    "ps": 10.96,
+    "prosoluto": 29.63
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 8000,
+    "valorAprovado": 189000.0,
+    "obraMeses": 36,
+    "mensalObra": 1600,
+    "posObraMeses": 24,
+    "mensalPosObra": 933.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2450.645,
+    "PAR CEF + VICTA (PÓS)": 2634.623333333333,
+    "MENSAL PÓS-OBRA.1": 0.306330625,
+    "compro": 32.93,
+    "ps": 8.3,
+    "prosoluto": 29.63
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 9000,
+    "valorAprovado": 189000.0,
+    "obraMeses": 36,
+    "mensalObra": 1800,
+    "posObraMeses": 24,
+    "mensalPosObra": 633.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2650.645,
+    "PAR CEF + VICTA (PÓS)": 2334.623333333333,
+    "MENSAL PÓS-OBRA.1": 0.2945161111111111,
+    "compro": 25.94,
+    "ps": 5.63,
+    "prosoluto": 29.63
+  },
+  {
+    "linha": "VIVER",
+    "empreendimento": "MESSEJANA 270K",
+    "valorAvaliacao": 270000.0,
+    "valorFinal": 270000,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 189000.0,
+    "obraMeses": 36,
+    "mensalObra": 2000,
+    "posObraMeses": 24,
+    "mensalPosObra": 333.33,
+    "JUROS DE OBRA + VICTA (PRÉ)": 2850.645,
+    "PAR CEF + VICTA (PÓS)": 2034.6233333333328,
+    "MENSAL PÓS-OBRA.1": 0.2850645,
+    "compro": 20.35,
+    "ps": 2.96,
+    "prosoluto": 29.63
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 6000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 1200,
+    "posObraMeses": 12,
+    "mensalPosObra": 4448.49,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3000.0,
+    "PAR CEF + VICTA (PÓS)": 6248.491666666669,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 104.14,
+    "ps": 18.09,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 7000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 1400,
+    "posObraMeses": 12,
+    "mensalPosObra": 4381.83,
+    "JUROS DE OBRA + VICTA (PRÉ)": 3500.0,
+    "PAR CEF + VICTA (PÓS)": 6481.825000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 92.6,
+    "ps": 17.82,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 8000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 1600,
+    "posObraMeses": 12,
+    "mensalPosObra": 4315.16,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4000.0,
+    "PAR CEF + VICTA (PÓS)": 6715.158333333336,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 83.94,
+    "ps": 17.54,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 9000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 1800,
+    "posObraMeses": 12,
+    "mensalPosObra": 4248.49,
+    "JUROS DE OBRA + VICTA (PRÉ)": 4500.0,
+    "PAR CEF + VICTA (PÓS)": 6948.491666666669,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 77.21,
+    "ps": 17.27,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 10000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 2000,
+    "posObraMeses": 12,
+    "mensalPosObra": 4181.83,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5000.0,
+    "PAR CEF + VICTA (PÓS)": 7181.825000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 71.82,
+    "ps": 17.0,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 11000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 2200,
+    "posObraMeses": 12,
+    "mensalPosObra": 4115.16,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5500.0,
+    "PAR CEF + VICTA (PÓS)": 7415.158333333336,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 67.41,
+    "ps": 16.73,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 12000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 2400,
+    "posObraMeses": 12,
+    "mensalPosObra": 4048.49,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 7648.491666666669,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 63.74,
+    "ps": 16.46,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "VISTA",
+    "empreendimento": "ÁPICE",
+    "valorAvaliacao": 320504.0,
+    "valorFinal": 295143,
+    "bonus": 25361.0,
+    "renda": 13000,
+    "valorAprovado": 206600.1,
+    "obraMeses": 4,
+    "mensalObra": 2600,
+    "posObraMeses": 12,
+    "mensalPosObra": 3981.83,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 7881.825000000003,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 60.63,
+    "ps": 16.19,
+    "prosoluto": 19.71
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 2400,
+    "posObraMeses": 14,
+    "mensalPosObra": 3800.0,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 7400.0,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 61.67,
+    "ps": 11.82,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 13000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 2600,
+    "posObraMeses": 14,
+    "mensalPosObra": 3342.86,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 7242.857142857143,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 55.71,
+    "ps": 10.4,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 14000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 2800,
+    "posObraMeses": 14,
+    "mensalPosObra": 2885.71,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 7085.714285714286,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 50.61,
+    "ps": 8.98,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 15000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 3000,
+    "posObraMeses": 14,
+    "mensalPosObra": 2428.57,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 6928.571428571428,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 46.19,
+    "ps": 7.56,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 16000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 3200,
+    "posObraMeses": 14,
+    "mensalPosObra": 1971.43,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 6771.428571428572,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 42.32,
+    "ps": 6.13,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 17000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 3400,
+    "posObraMeses": 14,
+    "mensalPosObra": 1514.29,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 6614.285714285714,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 38.91,
+    "ps": 4.71,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 18000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 3600,
+    "posObraMeses": 14,
+    "mensalPosObra": 1057.14,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9000.0,
+    "PAR CEF + VICTA (PÓS)": 6457.142857142857,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 35.87,
+    "ps": 3.29,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MOREIRA LEITE INC.",
+    "valorAvaliacao": 450000.0,
+    "valorFinal": 450000,
+    "bonus": 0.0,
+    "renda": 19000,
+    "valorAprovado": 315000.0,
+    "obraMeses": 32,
+    "mensalObra": 3800,
+    "posObraMeses": 14,
+    "mensalPosObra": 600.0,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9500.0,
+    "PAR CEF + VICTA (PÓS)": 6300.0,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 33.16,
+    "ps": 1.87,
+    "prosoluto": 28.89
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 12000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 2400,
+    "posObraMeses": 16,
+    "mensalPosObra": 4545.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 8145.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 67.88,
+    "ps": 16.14,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 13000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 2600,
+    "posObraMeses": 16,
+    "mensalPosObra": 4170.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 8070.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 62.08,
+    "ps": 14.81,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 14000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 2800,
+    "posObraMeses": 16,
+    "mensalPosObra": 3795.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 7995.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 57.11,
+    "ps": 13.48,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 15000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 3000,
+    "posObraMeses": 16,
+    "mensalPosObra": 3420.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 7920.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 52.81,
+    "ps": 12.14,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 16000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 3200,
+    "posObraMeses": 16,
+    "mensalPosObra": 3045.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 7845.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 49.04,
+    "ps": 10.81,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 17000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 3400,
+    "posObraMeses": 16,
+    "mensalPosObra": 2670.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 7770.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 45.71,
+    "ps": 9.48,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 18000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 3600,
+    "posObraMeses": 16,
+    "mensalPosObra": 2295.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9000.0,
+    "PAR CEF + VICTA (PÓS)": 7695.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 42.76,
+    "ps": 8.15,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "LUMINA",
+    "valorAvaliacao": 440664.0,
+    "valorFinal": 450692,
+    "bonus": -10028.0,
+    "renda": 19000,
+    "valorAprovado": 315484.4,
+    "obraMeses": 30,
+    "mensalObra": 3800,
+    "posObraMeses": 16,
+    "mensalPosObra": 1920.98,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9500.0,
+    "PAR CEF + VICTA (PÓS)": 7620.975000000002,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 40.11,
+    "ps": 6.82,
+    "prosoluto": 32.11
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 12000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 2400,
+    "posObraMeses": 11,
+    "mensalPosObra": 5978.21,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 9578.209090909097,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 79.82,
+    "ps": 14.2,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 13000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 2600,
+    "posObraMeses": 11,
+    "mensalPosObra": 5341.85,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 9241.84545454546,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 71.09,
+    "ps": 12.69,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 14000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 2800,
+    "posObraMeses": 11,
+    "mensalPosObra": 4705.48,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 8905.481818181823,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 63.61,
+    "ps": 11.17,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 15000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 3000,
+    "posObraMeses": 11,
+    "mensalPosObra": 4069.12,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 8569.118181818187,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 57.13,
+    "ps": 9.66,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 16000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 3200,
+    "posObraMeses": 11,
+    "mensalPosObra": 3432.75,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 8232.75454545455,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 51.45,
+    "ps": 8.15,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 17000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 3400,
+    "posObraMeses": 11,
+    "mensalPosObra": 2796.39,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 7896.390909090913,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 46.45,
+    "ps": 6.64,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 18000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 3600,
+    "posObraMeses": 11,
+    "mensalPosObra": 2160.03,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9000.0,
+    "PAR CEF + VICTA (PÓS)": 7560.027272727277,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 42.0,
+    "ps": 5.13,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "SEANO",
+    "valorAvaliacao": 451888.0,
+    "valorFinal": 463191,
+    "bonus": -11303.0,
+    "renda": 19000,
+    "valorAprovado": 324233.69999999995,
+    "obraMeses": 35,
+    "mensalObra": 3800,
+    "posObraMeses": 11,
+    "mensalPosObra": 1523.66,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9500.0,
+    "PAR CEF + VICTA (PÓS)": 7223.663636363641,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 38.02,
+    "ps": 3.62,
+    "prosoluto": 32.33
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 10000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 2000,
+    "posObraMeses": 45,
+    "mensalPosObra": 2727.76,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5000.0,
+    "PAR CEF + VICTA (PÓS)": 5727.7636,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 57.28,
+    "ps": 25.15,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 11000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 2200,
+    "posObraMeses": 45,
+    "mensalPosObra": 2634.43,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5500.0,
+    "PAR CEF + VICTA (PÓS)": 5934.430266666667,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 53.95,
+    "ps": 24.29,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 12000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 2400,
+    "posObraMeses": 45,
+    "mensalPosObra": 2541.1,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 6141.096933333334,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 51.18,
+    "ps": 23.43,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 13000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 2600,
+    "posObraMeses": 45,
+    "mensalPosObra": 2447.76,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 6347.7636,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 48.83,
+    "ps": 22.57,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 14000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 2800,
+    "posObraMeses": 45,
+    "mensalPosObra": 2354.43,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 6554.430266666667,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 46.82,
+    "ps": 21.71,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 15000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 3000,
+    "posObraMeses": 45,
+    "mensalPosObra": 2261.1,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 6761.096933333334,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 45.07,
+    "ps": 20.85,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 16000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 3200,
+    "posObraMeses": 45,
+    "mensalPosObra": 2167.76,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 6967.7636,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 43.55,
+    "ps": 19.99,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "RESERVA VILA DO SOL",
+    "valorAvaliacao": 469212.0,
+    "valorFinal": 488038,
+    "bonus": -18826.0,
+    "renda": 17000,
+    "valorAprovado": 341626.6,
+    "obraMeses": 21,
+    "mensalObra": 3400,
+    "posObraMeses": 45,
+    "mensalPosObra": 2074.43,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 7174.430266666667,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 42.2,
+    "ps": 19.13,
+    "prosoluto": 33.76
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 2400,
+    "posObraMeses": 28,
+    "mensalPosObra": 3221.48,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 6821.478571428572,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 56.85,
+    "ps": 18.9,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 13000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 2600,
+    "posObraMeses": 28,
+    "mensalPosObra": 3078.62,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 6978.6214285714295,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 53.68,
+    "ps": 18.06,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 14000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 2800,
+    "posObraMeses": 28,
+    "mensalPosObra": 2935.76,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 7135.764285714286,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 50.97,
+    "ps": 17.22,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 15000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 3000,
+    "posObraMeses": 28,
+    "mensalPosObra": 2792.91,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 7292.907142857144,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 48.62,
+    "ps": 16.38,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 16000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 3200,
+    "posObraMeses": 28,
+    "mensalPosObra": 2650.05,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 7450.050000000001,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 46.56,
+    "ps": 15.54,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 17000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 3400,
+    "posObraMeses": 28,
+    "mensalPosObra": 2507.19,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 7607.192857142858,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 44.75,
+    "ps": 14.71,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 18000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 3600,
+    "posObraMeses": 28,
+    "mensalPosObra": 2364.34,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9000.0,
+    "PAR CEF + VICTA (PÓS)": 7764.335714285715,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 43.14,
+    "ps": 13.87,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ENJOY",
+    "valorAvaliacao": 477338.0,
+    "valorFinal": 477338,
+    "bonus": 0.0,
+    "renda": 19000,
+    "valorAprovado": 334136.6,
+    "obraMeses": 20,
+    "mensalObra": 3800,
+    "posObraMeses": 28,
+    "mensalPosObra": 2221.48,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9500.0,
+    "PAR CEF + VICTA (PÓS)": 7921.478571428572,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 41.69,
+    "ps": 13.03,
+    "prosoluto": 28.95
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 2400,
+    "posObraMeses": 46,
+    "mensalPosObra": 2470.89,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 6070.89347826087,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 50.59,
+    "ps": 27.62,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 13000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 2600,
+    "posObraMeses": 46,
+    "mensalPosObra": 2462.2,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 6362.197826086957,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 48.94,
+    "ps": 27.52,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 14000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 2800,
+    "posObraMeses": 46,
+    "mensalPosObra": 2453.5,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 6653.502173913044,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 47.53,
+    "ps": 27.42,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 15000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 3000,
+    "posObraMeses": 46,
+    "mensalPosObra": 2444.81,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 6944.806521739131,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 46.3,
+    "ps": 27.33,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 16000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 3200,
+    "posObraMeses": 46,
+    "mensalPosObra": 2436.11,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 7236.110869565218,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 45.23,
+    "ps": 27.23,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 17000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 3400,
+    "posObraMeses": 46,
+    "mensalPosObra": 2427.42,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 7527.415217391305,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 44.28,
+    "ps": 27.13,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 18000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 3600,
+    "posObraMeses": 46,
+    "mensalPosObra": 2418.72,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9000.0,
+    "PAR CEF + VICTA (PÓS)": 7818.719565217392,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 43.44,
+    "ps": 27.04,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "ALEGRARE",
+    "valorAvaliacao": 411537.0,
+    "valorFinal": 411537,
+    "bonus": 0.0,
+    "renda": 19000,
+    "valorAprovado": 288075.9,
+    "obraMeses": 2,
+    "mensalObra": 3800,
+    "posObraMeses": 46,
+    "mensalPosObra": 2410.02,
+    "JUROS DE OBRA + VICTA (PRÉ)": 9500.0,
+    "PAR CEF + VICTA (PÓS)": 8110.023913043478,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 42.68,
+    "ps": 26.94,
+    "prosoluto": 28.79
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 10000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 2000,
+    "posObraMeses": 26,
+    "mensalPosObra": 3244.77,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5000.0,
+    "PAR CEF + VICTA (PÓS)": 6244.7746153846165,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 62.45,
+    "ps": 20.09,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 11000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 2200,
+    "posObraMeses": 26,
+    "mensalPosObra": 3214.01,
+    "JUROS DE OBRA + VICTA (PRÉ)": 5500.0,
+    "PAR CEF + VICTA (PÓS)": 6514.005384615386,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 59.22,
+    "ps": 19.9,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 12000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 2400,
+    "posObraMeses": 26,
+    "mensalPosObra": 3183.24,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6000.0,
+    "PAR CEF + VICTA (PÓS)": 6783.236153846156,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 56.53,
+    "ps": 19.71,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 13000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 2600,
+    "posObraMeses": 26,
+    "mensalPosObra": 3152.47,
+    "JUROS DE OBRA + VICTA (PRÉ)": 6500.0,
+    "PAR CEF + VICTA (PÓS)": 7052.466923076925,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 54.25,
+    "ps": 19.52,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 14000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 2800,
+    "posObraMeses": 26,
+    "mensalPosObra": 3121.7,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7000.0,
+    "PAR CEF + VICTA (PÓS)": 7321.6976923076945,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 52.3,
+    "ps": 19.33,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 15000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 3000,
+    "posObraMeses": 26,
+    "mensalPosObra": 3090.93,
+    "JUROS DE OBRA + VICTA (PRÉ)": 7500.0,
+    "PAR CEF + VICTA (PÓS)": 7590.928461538463,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 50.61,
+    "ps": 19.14,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 16000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 3200,
+    "posObraMeses": 26,
+    "mensalPosObra": 3060.16,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8000.0,
+    "PAR CEF + VICTA (PÓS)": 7860.159230769233,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 49.13,
+    "ps": 18.95,
+    "prosoluto": 22.0
+  },
+  {
+    "linha": "INC.",
+    "empreendimento": "MLAR SUL",
+    "valorAvaliacao": 419837.0,
+    "valorFinal": 419837,
+    "bonus": 0.0,
+    "renda": 17000,
+    "valorAprovado": 293885.9,
+    "obraMeses": 4,
+    "mensalObra": 3400,
+    "posObraMeses": 26,
+    "mensalPosObra": 3029.39,
+    "JUROS DE OBRA + VICTA (PRÉ)": 8500.0,
+    "PAR CEF + VICTA (PÓS)": 8129.390000000001,
+    "MENSAL PÓS-OBRA.1": 0.5,
+    "compro": 47.82,
+    "ps": 18.76,
+    "prosoluto": 22.0
+  }
+];
+
+        let filteredData = [...data];
+
+        // Elementos DOM
+        const linhaFilter = document.getElementById('linhaFilter');
+        const empreendimentoFilter = document.getElementById('empreendimentoFilter');
+        const rendaFilter = document.getElementById('rendaFilter');
+        const tableBody = document.getElementById('tableBody');
+        const loading = document.getElementById('loading');
+        const analysisGrid = document.getElementById('analysisGrid');
+
+       
+        // Elementos da análise de liberação
+        const comproObraVerde = document.getElementById('comproObraVerde');
+        const comproObraAmarelo = document.getElementById('comproObraAmarelo');
+        const comproObraVermelho = document.getElementById('comproObraVermelho');
+        const comproPosVerde = document.getElementById('comproPosVerde');
+        const comproPosAmarelo = document.getElementById('comproPosAmarelo');
+        const comproPosVermelho = document.getElementById('comproPosVermelho');
+        const psVerde = document.getElementById('psVerde');
+        const psAmarelo = document.getElementById('psAmarelo');
+        const psVermelho = document.getElementById('psVermelho');
+
+        // Função para formatar moeda
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        }
+
+        // Função para formatar números
+        function formatNumber(value) {
+            return new Intl.NumberFormat('pt-BR').format(value);
+        }
+
+        // Função para classificar percentual COMPRO (para tabela)
+        function getComproPercentageClass(value) {
+            if (value <= 50) return 'high';  // Verde
+            if (value >= 51 && value <= 55) return 'medium';  // Amarelo  
+            if (value >= 56) return 'low';  // Vermelho
+            return 'medium';
+        }
+
+        // Função para classificar percentual PS (para tabela) 
+        function getPsPercentageClass(value) {
+            if (value <= 8) return 'high';  // Verde
+            if (value >= 9 && value <= 12) return 'medium';  // Amarelo
+            if (value > 12) return 'low';  // Vermelho
+            return 'high';
+        }
+
+        // Função para classificar percentual PRO-SOLUTO (para tabela - mantém a lógica original)
+        function getProsolutoPercentageClass(value) {
+            if (value >= 50) return 'high';
+            if (value >= 20) return 'medium';
+            return 'low';
+        }
+
+        // Função para calcular análise de liberação
+        function calculateLiberationAnalysis() {
+            let comproObraVerdeCount = 0;
+            let comproObraAmareloCount = 0;
+            let comproObraVermelhoCount = 0;
+            let comproPosVerdeCount = 0;
+            let comproPosAmareloCount = 0;
+            let comproPosVermelhoCount = 0;
+            let psVerdeCount = 0;
+            let psAmareloCount = 0;
+            let psVermelhoCount = 0;
+
+            filteredData.forEach(item => {
+                // COMPRO (Obra) - Menor ou igual 50% verde, 51%-55% amarelo, maior = 56% vermelho
+                if (item.compro <= 50) {
+                    comproObraVerdeCount++;
+                } else if (item.compro >= 51 && item.compro <= 55) {
+                    comproObraAmareloCount++;
+                } else if (item.compro >= 56) {
+                    comproObraVermelhoCount++;
+                }
+
+                // COMPRO (Pós-Chaves) - Menor ou igual 50% verde, 51%-55% amarelo, maior = 56% vermelho
+                if (item.compro <= 50) {
+                    comproPosVerdeCount++;
+                } else if (item.compro >= 51 && item.compro <= 55) {
+                    comproPosAmareloCount++;
+                } else if (item.compro >= 56) {
+                    comproPosVermelhoCount++;
+                }
+
+                // PS (Pós-Chave) - menor = 8% verde, entre 9% a 12% amarelo, acima de 12% vermelho
+                if (item.ps <= 8) {
+                    psVerdeCount++;
+                } else if (item.ps >= 9 && item.ps <= 12) {
+                    psAmareloCount++;
+                } else if (item.ps > 12) {
+                    psVermelhoCount++;
+                }
+            });
+
+            // Atualizar os elementos da interface
+            comproObraVerde.textContent = comproObraVerdeCount;
+            comproObraAmarelo.textContent = comproObraAmareloCount;
+            comproObraVermelho.textContent = comproObraVermelhoCount;
+            comproPosVerde.textContent = comproPosVerdeCount;
+            comproPosAmarelo.textContent = comproPosAmareloCount;
+            comproPosVermelho.textContent = comproPosVermelhoCount;
+            psVerde.textContent = psVerdeCount;
+            psAmarelo.textContent = psAmareloCount;
+            psVermelho.textContent = psVermelhoCount;
+        }
+
+        // Função para popular os filtros
+        function populateFilters() {
+            const linhas = [...new Set(data.map(item => item.linha))].sort();
+            const empreendimentos = [...new Set(data.map(item => item.empreendimento))].sort();
+
+            linhas.forEach(linha => {
+                const option = document.createElement('option');
+                option.value = linha;
+                option.textContent = linha;
+                linhaFilter.appendChild(option);
+            });
+
+            empreendimentos.forEach(empreendimento => {
+                const option = document.createElement('option');
+                option.value = empreendimento;
+                option.textContent = empreendimento;
+                empreendimentoFilter.appendChild(option);
+            });
+        }
+
+        // Função para atualizar estatísticas
+        function updateStats() {
+            const total = filteredData.length;
+            const avgValor = filteredData.reduce((sum, item) => sum + item.valorFinal, 0) / total;
+            const avgRenda = filteredData.reduce((sum, item) => sum + item.renda, 0) / total;
+            const avgParcela = filteredData.reduce((sum, item) => sum + (item.mensalPosObra || item.mensalObra), 0) / total;
+
+            totalEmpreendimentos.textContent = formatNumber(total);
+            mediaValor.textContent = formatCurrency(avgValor || 0);
+            mediaRenda.textContent = formatCurrency(avgRenda || 0);
+            mediaParcela.textContent = formatCurrency(avgParcela || 0);
+
+            // Atualizar análise de liberação
+            calculateLiberationAnalysis();
+        }
+
+        // Função para renderizar análise de viabilidade por empreendimento
+        function renderViabilityAnalysis() {
+            const empreendimentosUnicos = [...new Set(filteredData.map(item => item.empreendimento))];
+            analysisGrid.innerHTML = '';
+
+            if (empreendimentosUnicos.length === 0) {
+                analysisGrid.innerHTML = '<div class="no-analysis">Nenhum empreendimento para análise</div>';
+                return;
+            }
+
+            empreendimentosUnicos.forEach(empreendimento => {
+                const dadosEmpreendimento = filteredData.filter(item => item.empreendimento === empreendimento);
+                
+                // Liberação Ideal (Verde): COMPRO ≤50% E PS ≤8%
+                const rendaVerde = Math.min(...dadosEmpreendimento.filter(item => 
+                    item.compro <= 50 && item.ps <= 8
+                ).map(item => item.renda)) || null;
+
+                // Liberação Moderada (Amarela): COMPRO 51%-55% OU PS 9%-12%
+                const rendaAmarela = Math.min(...dadosEmpreendimento.filter(item => 
+                    (item.compro >= 51 && item.compro <= 55) || 
+                    (item.ps >= 9 && item.ps <= 12)
+                ).map(item => item.renda)) || null;
+
+                // Liberação Crítica (Vermelha): COMPRO ≥56% OU PS >12%
+                const rendaVermelha = Math.min(...dadosEmpreendimento.filter(item => 
+                    item.compro >= 56 || item.ps > 12
+                ).map(item => item.renda)) || null;
+
+                const card = document.createElement('div');
+                card.className = 'analysis-card';
+                card.innerHTML = `
+                    <h3>${empreendimento}</h3>
+                    <div class="viability-row">
+                        <span class="scenario-label">Liberação Ideal (Verde):</span>
+                        <div class="renda-values">
+                            <div class="renda-item verde">
+                                <span class="renda-label">Renda Mín.</span>
+                                <span>${rendaVerde ? formatCurrency(rendaVerde) : 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="viability-row">
+                        <span class="scenario-label">Liberação Moderada (Amarela):</span>
+                        <div class="renda-values">
+                            <div class="renda-item amarelo">
+                                <span class="renda-label">Renda Mín.</span>
+                                <span>${rendaAmarela ? formatCurrency(rendaAmarela) : 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="viability-row">
+                        <span class="scenario-label">Liberação Crítica (Vermelha):</span>
+                        <div class="renda-values">
+                            <div class="renda-item vermelho">
+                                <span class="renda-label">Renda Mín.</span>
+                                <span>${rendaVermelha ? formatCurrency(rendaVermelha) : 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                analysisGrid.appendChild(card);
+            });
+        }
+
+        // Função para renderizar tabela
+        function renderTable() {
+            loading.style.display = 'block';
+            tableBody.innerHTML = '';
+
+            setTimeout(() => {
+                if (filteredData.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="14" class="no-results">Nenhum resultado encontrado</td></tr>';
+                } else {
+                    filteredData.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td><strong>${item.linha}</strong></td>
+                            <td><strong>${item.empreendimento}</strong></td>
+                            <td class="currency">${formatCurrency(item.valorAvaliacao)}</td>
+                            <td class="currency">${formatCurrency(item.valorFinal)}</td>
+                            <td class="currency">${formatCurrency(item.bonus)}</td>
+                            <td class="currency">${formatCurrency(item.renda)}</td>
+                            <td class="currency">${formatCurrency(item.valorAprovado)}</td>
+                            <td><strong>${item.obraMeses}</strong></td>
+                            <td class="currency">${formatCurrency(item.mensalObra)}</td>
+                            <td><strong>${item.posObraMeses}</strong></td>
+                            <td class="currency">${formatCurrency(item.mensalPosObra)}</td>
+                            <td><span class="percentage ${getComproPercentageClass(item.compro)}">${item.compro}%</span></td>
+                            <td><span class="percentage ${getPsPercentageClass(item.ps)}">${item.ps}%</span></td>
+                            <td><span class="percentage ${getProsolutoPercentageClass(item.prosoluto)}">${item.prosoluto}%</span></td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+                loading.style.display = 'none';
+                updateStats();
+                renderViabilityAnalysis();
+            }, 100);
+        }
+
+        // Função para aplicar filtros
+        function applyFilters() {
+            const linhaValue = linhaFilter.value;
+            const empreendimentoValue = empreendimentoFilter.value;
+            const rendaValue = parseFloat(rendaFilter.value) || 0;
+
+            filteredData = data.filter(item => {
+                const linhaMatch = !linhaValue || item.linha === linhaValue;
+                const empreendimentoMatch = !empreendimentoValue || item.empreendimento === empreendimentoValue;
+                const rendaMatch = !rendaValue || item.renda >= rendaValue;
+
+                return linhaMatch && empreendimentoMatch && rendaMatch;
+            });
+
+            // Atualizar opções de empreendimento baseado na linha selecionada
+            if (linhaValue) {
+                const empreendimentosFiltered = [...new Set(
+                    data.filter(item => item.linha === linhaValue)
+                        .map(item => item.empreendimento)
+                )].sort();
+
+                const currentValue = empreendimentoFilter.value;
+                empreendimentoFilter.innerHTML = '<option value="">Todos os Empreendimentos</option>';
+                
+                empreendimentosFiltered.forEach(empreendimento => {
+                    const option = document.createElement('option');
+                    option.value = empreendimento;
+                    option.textContent = empreendimento;
+                    if (empreendimento === currentValue) option.selected = true;
+                    empreendimentoFilter.appendChild(option);
+                });
+            } else {
+                // Restaurar todas as opções
+                const allEmpreendimentos = [...new Set(data.map(item => item.empreendimento))].sort();
+                const currentValue = empreendimentoFilter.value;
+                empreendimentoFilter.innerHTML = '<option value="">Todos os Empreendimentos</option>';
+                
+                allEmpreendimentos.forEach(empreendimento => {
+                    const option = document.createElement('option');
+                    option.value = empreendimento;
+                    option.textContent = empreendimento;
+                    if (empreendimento === currentValue) option.selected = true;
+                    empreendimentoFilter.appendChild(option);
+                });
+            }
+
+            renderTable();
+        }
+
+        // Event listeners
+        linhaFilter.addEventListener('change', applyFilters);
+        empreendimentoFilter.addEventListener('change', applyFilters);
+        rendaFilter.addEventListener('input', debounce(applyFilters, 300));
+
+        // Função debounce para otimizar performance
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            populateFilters();
+            renderTable();
+        });
+    </script>
+</body>
+</html>
